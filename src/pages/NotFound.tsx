@@ -1,5 +1,7 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
+import { VaultMark } from "@/components/brand/VaultMark";
+import { Button } from "@/components/ui/button";
 
 const NotFound = () => {
   const location = useLocation();
@@ -9,13 +11,16 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-sm">
+        <VaultMark className="h-12 w-12" />
+        <h1 className="mt-8 text-[1.75rem] font-semibold tracking-[-0.02em]">There’s nothing at this address</h1>
+        <p className="mt-2 text-muted-foreground">
+          <span className="secret break-all text-foreground">{location.pathname}</span> doesn’t exist. Your vault is still where you left it.
+        </p>
+        <Button asChild className="mt-8">
+          <Link to="/">Go to your vault</Link>
+        </Button>
       </div>
     </div>
   );

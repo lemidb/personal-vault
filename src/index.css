@@ -2,133 +2,118 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  DuwaVault tokens: night-navy steel with machined brass.
+  Light mode leads with ink-navy actions; dark mode hands the action color to brass.
+*/
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 220 25% 15%;
+    --background: 216 24% 96%;
+    --foreground: 216 44% 14%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 15%;
+    --card-foreground: 216 44% 14%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 15%;
+    --popover-foreground: 216 44% 14%;
 
-    /* 🔑 SAME PRIMARY COLOR */
-    --primary: 173 80% 40%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 218 43% 19%;
+    --primary-foreground: 216 24% 97%;
 
-    --secondary: 220 20% 92%;
-    --secondary-foreground: 220 25% 20%;
+    --secondary: 216 22% 92%;
+    --secondary-foreground: 216 44% 18%;
 
-    --muted: 220 20% 94%;
-    --muted-foreground: 220 15% 45%;
+    --muted: 216 22% 93%;
+    --muted-foreground: 215 13% 40%;
 
-    /* 🔑 SAME ACCENT FAMILY (lighter, readable) */
-    --accent: 173 55% 90%;
-    --accent-foreground: 173 80% 25%;
+    --accent: 216 25% 91%;
+    --accent-foreground: 216 44% 14%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 4 62% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 88%;
-    --input: 220 15% 90%;
-    --ring: 173 80% 40%;
+    --border: 215 20% 87%;
+    --input: 215 20% 84%;
+    --ring: 41 56% 45%;
 
-    --radius: 0.75rem;
+    --radius: 0.625rem;
 
-    /* Vault colors (unchanged – already semantic) */
-    --vault-password: 173 80% 40%;
-    --vault-note: 45 90% 50%;
-    --vault-link: 210 90% 45%;
-    --vault-transaction: 280 70% 50%;
-    --vault-image: 320 70% 50%;
+    --brass: 41 59% 36%;
+    --brass-soft: 41 60% 92%;
 
-    /* Glass (lighter glass) */
-    --glass-bg: 0 0% 100% / 0.7;
-    --glass-border: 220 15% 85% / 0.6;
+    /* The always-dark brand panel used on auth screens */
+    --panel: 216 44% 14%;
+    --panel-foreground: 216 30% 92%;
+    --panel-muted: 216 18% 66%;
 
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg,
-        hsl(173 80% 40%),
-        hsl(173 60% 50%));
+    --vault-password: 41 59% 40%;
+    --vault-note: 150 28% 36%;
+    --vault-link: 210 55% 44%;
+    --vault-transaction: 265 30% 50%;
+    --vault-image: 350 45% 50%;
+    --vault-apikey: 186 52% 34%;
 
-    --gradient-card: linear-gradient(180deg,
-        hsl(0 0% 100%),
-        hsl(220 20% 96%));
-
-    --gradient-hero: linear-gradient(135deg,
-        hsl(210 40% 98%) 0%,
-        hsl(220 30% 96%) 60%,
-        hsl(173 40% 96%) 100%);
-
-    /* Shadows (softer for light UI) */
-    --shadow-sm: 0 2px 6px -2px hsl(220 20% 20% / 0.08);
-    --shadow-md: 0 8px 24px -6px hsl(220 20% 20% / 0.12);
-    --shadow-lg: 0 16px 48px -12px hsl(220 20% 20% / 0.18);
-    --shadow-glow: 0 0 32px -8px hsl(173 80% 40% / 0.25);
-
-    /* Sidebar */
-    --sidebar-background: 210 40% 97%;
-    --sidebar-foreground: 220 25% 20%;
-    --sidebar-primary: 173 80% 40%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 20% 92%;
-    --sidebar-accent-foreground: 220 25% 20%;
-    --sidebar-border: 220 15% 88%;
-    --sidebar-ring: 173 80% 40%;
+    --sidebar-background: 216 24% 93%;
+    --sidebar-foreground: 216 44% 18%;
+    --sidebar-primary: 218 43% 19%;
+    --sidebar-primary-foreground: 216 24% 97%;
+    --sidebar-accent: 216 25% 88%;
+    --sidebar-accent-foreground: 216 44% 14%;
+    --sidebar-border: 215 20% 87%;
+    --sidebar-ring: 41 56% 45%;
   }
-}
 
-@layer base {
   .dark {
-    --background: 220 20% 4%;
-    --foreground: 210 20% 95%;
+    --background: 218 45% 9%;
+    --foreground: 216 30% 92%;
 
-    --card: 220 18% 8%;
-    --card-foreground: 210 20% 95%;
+    --card: 219 42% 13%;
+    --card-foreground: 216 30% 92%;
 
-    --popover: 220 18% 10%;
-    --popover-foreground: 210 20% 95%;
+    --popover: 219 42% 14%;
+    --popover-foreground: 216 30% 92%;
 
-    --primary: 173 80% 40%;
-    --primary-foreground: 220 20% 4%;
+    --primary: 41 56% 58%;
+    --primary-foreground: 218 45% 10%;
 
-    --secondary: 220 15% 15%;
-    --secondary-foreground: 210 20% 90%;
+    --secondary: 219 35% 18%;
+    --secondary-foreground: 216 30% 90%;
 
-    --muted: 220 15% 12%;
-    --muted-foreground: 215 15% 55%;
+    --muted: 219 35% 16%;
+    --muted-foreground: 217 16% 64%;
 
-    --accent: 173 60% 25%;
-    --accent-foreground: 173 80% 85%;
+    --accent: 219 35% 19%;
+    --accent-foreground: 216 30% 94%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 4 66% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 18%;
-    --input: 220 15% 15%;
-    --ring: 173 80% 40%;
+    --border: 219 32% 21%;
+    --input: 219 30% 25%;
+    --ring: 41 56% 58%;
 
-    --glass-bg: 220 18% 8% / 0.8;
-    --glass-border: 220 15% 25% / 0.5;
+    --brass: 41 56% 62%;
+    --brass-soft: 41 30% 18%;
 
-    --gradient-primary: linear-gradient(135deg,
-        hsl(173 80% 40%),
-        hsl(173 60% 30%));
+    --panel: 219 46% 14%;
+    --panel-foreground: 216 30% 92%;
+    --panel-muted: 217 16% 62%;
 
-    --gradient-card: linear-gradient(180deg,
-        hsl(220 18% 10%),
-        hsl(220 18% 6%));
+    --vault-password: 41 56% 62%;
+    --vault-note: 150 28% 58%;
+    --vault-link: 210 60% 66%;
+    --vault-transaction: 265 40% 72%;
+    --vault-image: 350 55% 70%;
+    --vault-apikey: 186 48% 60%;
 
-    --gradient-hero: linear-gradient(135deg,
-        hsl(220 20% 4%) 0%,
-        hsl(220 25% 8%) 50%,
-        hsl(173 30% 8%) 100%);
-
-    --shadow-sm: 0 2px 8px -2px hsl(0 0% 0% / 0.4);
-    --shadow-md: 0 8px 24px -4px hsl(0 0% 0% / 0.5);
-    --shadow-lg: 0 16px 48px -8px hsl(0 0% 0% / 0.6);
-    --shadow-glow: 0 0 40px -10px hsl(173 80% 40% / 0.3);
+    --sidebar-background: 219 48% 8%;
+    --sidebar-foreground: 216 30% 88%;
+    --sidebar-primary: 41 56% 58%;
+    --sidebar-primary-foreground: 218 45% 10%;
+    --sidebar-accent: 219 35% 15%;
+    --sidebar-accent-foreground: 216 30% 94%;
+    --sidebar-border: 219 32% 17%;
+    --sidebar-ring: 41 56% 58%;
   }
 }
 
@@ -137,101 +122,64 @@
     @apply border-border;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings: "ss01" 1, "cv11" 1;
+    text-rendering: optimizeLegibility;
   }
 
-  html {
-    scroll-behavior: smooth;
+  ::selection {
+    background: hsl(var(--brass) / 0.28);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 }
 
 @layer components {
-  .glass-card {
-    background: hsl(var(--glass-bg));
-    border: 1px solid hsl(var(--glass-border));
-    @apply backdrop-blur-xl shadow-lg;
+  /* Secret values: monospace so l/1/I and O/0 are distinguishable */
+  .secret {
+    @apply font-mono text-[0.9rem] tracking-normal;
+    font-variant-ligatures: none;
   }
 
-  .gradient-text {
-    background-image: var(--gradient-primary);
-    @apply bg-clip-text text-transparent;
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-background px-1 font-sans text-[0.6875rem] font-medium text-muted-foreground;
   }
 
-  .vault-grid {
-    @apply grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4;
+  /* Vault-door wheel: the brand mark. Settles once on load, turns while a key is derived. */
+  .vault-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wheel-settle 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
-  .stat-card {
-    @apply relative overflow-hidden rounded-xl border border-border/50 bg-card p-6;
-    transition: border-color 0.2s ease, shadow 0.2s ease, transform 0.2s ease;
+  .vault-wheel[data-spinning="true"] {
+    animation: wheel-turn 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
-  .stat-card:hover {
-    @apply border-primary/30 shadow-lg shadow-primary/5;
+  @keyframes wheel-settle {
+    from { transform: rotate(-120deg); }
+    to { transform: rotate(0deg); }
   }
 
-
-  .stat-card::before {
-    content: '';
-    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
-    background: radial-gradient(circle at 50% 0%,
-        hsl(var(--primary) / 0.1),
-        transparent 70%);
-  }
-
-  .stat-card:hover::before {
-    @apply opacity-100;
-  }
-
-  .entry-card {
-    @apply relative overflow-hidden rounded-lg border border-border/50 bg-card p-4;
-    transition: border-color 0.2s ease, transform 0.2s ease;
-  }
-
-  .entry-card:hover {
-    @apply border-border;
-  }
-
-
-  .fab {
-    @apply fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 flex items-center justify-center transition-transform hover:scale-105 active:scale-95 md:hidden;
-  }
-
-  .mono {
-    font-family: 'JetBrains Mono', monospace;
+  @keyframes wheel-turn {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(120deg); }
   }
 }
 
-
 @layer utilities {
-
   /* Helper to prevent transition scattering during theme switch */
   .forced-no-transitions,
   .forced-no-transitions * {
     transition: none !important;
-  }
-
-  .animate-entry {
-    animation: animateEntry 0.3s ease-out;
-  }
-
-  @keyframes animateEntry {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .animate-pulse-slow {
-    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
   .scrollbar-hide {
@@ -241,5 +189,24 @@
 
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vault-wheel,
+  .vault-wheel[data-spinning="true"] {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

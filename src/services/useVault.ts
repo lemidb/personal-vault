@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { vaultKeys, VAULT_QUERY_DEFAULTS } from '@/queries/vault';
 import {
   fetchVaultEntries,
@@ -12,6 +12,11 @@ import type { VaultType, VaultEntryData, CreateVaultEntryInput, UpdateVaultEntry
 import { useToast } from '@/hooks/use-toast';
 import { useVaultContext } from '@/contexts/VaultContext';
 
+/**
+ * Fetches and decrypts the whole vault once. Filtering and search happen
+ * client-side over decrypted fields (see components/vault/categories.ts), so
+ * typing never refetches and search can match usernames, URLs and note bodies.
+ */
 export const useVaultEntries = (
   userId: string | undefined,
   filters?: { type?: VaultType; search?: string }
@@ -24,6 +29,7 @@ export const useVaultEntries = (
       if (!masterKey) return [];
       return fetchVaultEntries(userId!, filters, masterKey);
     },
+    placeholderData: keepPreviousData,
     enabled: !!userId && !!masterKey,
     ...VAULT_QUERY_DEFAULTS,
   });
@@ -72,13 +78,13 @@ export const useAddVaultEntry = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: vaultKeys.all });
       toast({
-        title: 'Entry created',
-        description: 'Your vault entry has been securely encrypted and saved.',
+        title: 'Item saved',
+        description: 'Encrypted on this device before upload.',
       });
     },
     onError: (error: Error) => {
       toast({
-        title: 'Error',
+        title: 'Something went wrong',
         description: error.message,
         variant: 'destructive',
       });
@@ -124,13 +130,12 @@ export const useUpdateVaultEntry = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: vaultKeys.all });
       toast({
-        title: 'Entry updated',
-        description: 'Your changes have been saved.',
+        title: 'Changes saved',
       });
     },
     onError: (error: Error) => {
       toast({
-        title: 'Error',
+        title: 'Something went wrong',
         description: error.message,
         variant: 'destructive',
       });
@@ -158,13 +163,12 @@ export const useDeleteVaultEntry = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: vaultKeys.all });
       toast({
-        title: 'Entry deleted',
-        description: 'The entry has been permanently removed.',
+        title: 'Item deleted',
       });
     },
     onError: (error: Error) => {
       toast({
-        title: 'Error',
+        title: 'Something went wrong',
         description: error.message,
         variant: 'destructive',
       });

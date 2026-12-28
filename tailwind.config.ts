@@ -13,7 +13,20 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['"Schibsted Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
       colors: {
+        brass: "hsl(var(--brass) / <alpha-value>)",
+        vault: {
+          password: "hsl(var(--vault-password) / <alpha-value>)",
+          note: "hsl(var(--vault-note) / <alpha-value>)",
+          link: "hsl(var(--vault-link) / <alpha-value>)",
+          transaction: "hsl(var(--vault-transaction) / <alpha-value>)",
+          image: "hsl(var(--vault-image) / <alpha-value>)",
+          apikey: "hsl(var(--vault-apikey) / <alpha-value>)",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -64,6 +77,14 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
+        "collapsible-down": {
+          from: { height: "0" },
+          to: { height: "var(--radix-collapsible-content-height)" },
+        },
+        "collapsible-up": {
+          from: { height: "var(--radix-collapsible-content-height)" },
+          to: { height: "0" },
+        },
         "accordion-down": {
           from: {
             height: "0",
@@ -82,6 +103,8 @@ export default {
         },
       },
       animation: {
+        "collapsible-down": "collapsible-down 0.2s ease-out",
+        "collapsible-up": "collapsible-up 0.2s ease-out",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },

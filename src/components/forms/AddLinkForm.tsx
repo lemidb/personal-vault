@@ -101,7 +101,7 @@ export const AddLinkForm = ({ onSubmit, isLoading, initialData }: AddLinkFormPro
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description (optional)</FormLabel>
+              <FormLabel>Description <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="What is this link for..."
@@ -119,7 +119,7 @@ export const AddLinkForm = ({ onSubmit, isLoading, initialData }: AddLinkFormPro
           name="tags"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tags (comma-separated)</FormLabel>
+              <FormLabel>Tags <span className="font-normal text-muted-foreground">(comma-separated)</span></FormLabel>
               <FormControl>
                 <Input placeholder="bookmarks, reference" {...field} />
               </FormControl>
@@ -130,7 +130,7 @@ export const AddLinkForm = ({ onSubmit, isLoading, initialData }: AddLinkFormPro
 
         <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {isEditing ? 'Update Link' : 'Save Link'}
+          {isEditing ? 'Save changes' : 'Save link'}
         </Button>
       </form>
     </Form>

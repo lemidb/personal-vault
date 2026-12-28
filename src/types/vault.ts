@@ -25,6 +25,7 @@ export interface DecryptedVaultEntry extends Omit<VaultEntry, 'encrypted_data'> 
 export type VaultEntryData =
   | PasswordData
   | NoteData
+  | ApiKeyData
   | LinkData
   | ImageData;
 
@@ -38,6 +39,22 @@ export interface PasswordData {
 export interface NoteData {
   content: string;
 }
+
+/**
+ * API keys are saved with type 'note' and told apart by `kind`, which lives inside
+ * the encrypted payload. The server can't see which items are API keys, and no
+ * database migration is needed.
+ */
+export interface ApiKeyData {
+  kind: 'api_key';
+  service: string;
+  secret: string;
+  clientId?: string;
+  notes?: string;
+}
+
+/** What an item is, as shown to the user. Adds 'api_key' to the stored types. */
+export type ItemKind = VaultType | 'api_key';
 
 export interface LinkData {
   url: string;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pencil } from 'lucide-react';
 import {
     Dialog,
@@ -11,16 +11,23 @@ import {
 import { Button } from '@/components/ui/button';
 import { AddPasswordForm } from '@/components/forms/AddPasswordForm';
 import { AddNoteForm } from '@/components/forms/AddNoteForm';
+import { AddApiKeyForm } from '@/components/forms/AddApiKeyForm';
 import { AddLinkForm } from '@/components/forms/AddLinkForm';
 import { AddImageForm } from '@/components/forms/AddImageForm';
 import { useUpdateVaultEntry } from '@/services/useVault';
-import type { DecryptedVaultEntry, VaultEntryData } from '@/types/vault';
+import type { ApiKeyData, DecryptedVaultEntry, VaultEntryData } from '@/types/vault';
+import { kindOf } from './categories';
+import { apiKeyFromNote } from './apiKeys';
 
 interface EditEntryDialogProps {
     entry: DecryptedVaultEntry;
+    /** Custom trigger; defaults to an icon button. */
+    children?: ReactNode;
+    /** Opens a note in the API key form, prefilled from its content, to move it to API keys. */
+    convertToApiKey?: boolean;
 }
 
-export const EditEntryDialog = ({ entry }: EditEntryDialogProps) => {
+export const EditEntryDialog = ({ entry, children, convertToApiKey }: EditEntryDialogProps) => {
     const [open, setOpen] = useState(false);
     const { mutate: updateEntry, isPending } = useUpdateVaultEntry();
 
@@ -52,6 +59,19 @@ export const EditEntryDialog = ({ entry }: EditEntryDialogProps) => {
     };
 
     const renderForm = () => {
+        if (convertToApiKey || kindOf(entry) === 'api_key') {
+            return (
+                <AddApiKeyForm
+                    onSubmit={handleSubmit}
+                    isLoading={isPending}
+                    initialTitle={entry.title}
+                    initialData={convertToApiKey ? apiKeyFromNote(entry) : (entry.data as ApiKeyData)}
+                    initialTags={entry.tags}
+                    submitLabel={convertToApiKey ? 'Move to API keys' : undefined}
+                />
+            );
+        }
+
         switch (entry.type) {
             case 'password':
                 return (
@@ -95,23 +115,23 @@ export const EditEntryDialog = ({ entry }: EditEntryDialogProps) => {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-primary"
-                >
-                    <Pencil className="h-4 w-4" />
-                </Button>
+                {children ?? (
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label="Edit item">
+                        <Pencil className="h-4 w-4" />
+                    </Button>
+                )}
             </DialogTrigger>
-            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto scrollbar-thin">
                 <DialogHeader>
-                    <DialogTitle>Edit Entry</DialogTitle>
+                    <DialogTitle>{convertToApiKey ? `Move “${entry.title}” to API keys` : `Edit ${entry.title}`}</DialogTitle>
                     <DialogDescription>
-                        Update your encrypted entry. Changes are saved securely.
+                        {convertToApiKey
+                            ? 'We filled in these fields from the note. Check them, then save. The key will stay hidden until you reveal it.'
+                            : 'Changes are encrypted on this device before they’re saved.'}
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="mt-4">
+                <div className="mt-2">
                     {renderForm()}
                 </div>
             </DialogContent>
