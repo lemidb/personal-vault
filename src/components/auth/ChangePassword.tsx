@@ -1,37 +1,24 @@
 import { useEffect, useState } from "react"
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from "../../integrations/supabase/client"
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, Eye, EyeOff } from "lucide-react"
+import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react"
 import { useAuth } from '@/services/useAuth';
-import { useNavigate } from 'react-router-dom';
-import { Header } from "../layout/Header"
-
-
+import { AuthShell } from "./AuthShell"
+import { PasswordField } from "./PasswordField"
 
 export default function ChangePassword() {
     const [oldPassword, setOldPassword] = useState("")
     const [newPassword, setNewPassword] = useState("")
     const [confirmPassword, setConfirmPassword] = useState("")
     const [error, setError] = useState("")
-    const [message, setMessage] = useState("")
+    const [done, setDone] = useState(false)
     const [loading, setLoading] = useState(false)
     const [isRecovery, setIsRecovery] = useState(false)
-
-    const [showOld, setShowOld] = useState(false)
-    const [showNew, setShowNew] = useState(false)
-    const [showConfirm, setShowConfirm] = useState(false)
-    const { user, loading: authLoading, signOut, isAuthenticated } = useAuth();
+    const { user, loading: authLoading, isAuthenticated } = useAuth();
     const navigate = useNavigate();
-
-    const handleSignOut = async () => {
-        await signOut();
-        navigate('/auth');
-    };
 
     useEffect(() => {
         // Redirect if not authenticated and not in recovery
@@ -46,7 +33,6 @@ export default function ChangePassword() {
         } = supabase.auth.onAuthStateChange((event) => {
             if (event === "PASSWORD_RECOVERY") {
                 setIsRecovery(true)
-                setMessage("Please enter your new password.")
             }
         })
 
@@ -55,22 +41,19 @@ export default function ChangePassword() {
 
     const handleChangePassword = async (e: React.FormEvent) => {
         e.preventDefault()
-        setLoading(true)
         setError("")
-        setMessage("")
-
-        if (newPassword !== confirmPassword) {
-            setError("New passwords do not match.")
-            setLoading(false)
-            return
-        }
 
         if (newPassword.length < 8) {
-            setError("Password must be at least 8 characters.")
-            setLoading(false)
+            setError("Use at least 8 characters for your new password.")
             return
         }
 
+        if (newPassword !== confirmPassword) {
+            setError("The new passwords don’t match.")
+            return
+        }
+
+        setLoading(true)
         try {
             if (!isRecovery) {
                 const {
@@ -78,7 +61,7 @@ export default function ChangePassword() {
                 } = await supabase.auth.getUser()
 
                 if (!user?.email) {
-                    setError("You must be logged in.")
+                    setError("Your session has expired. Sign in again to continue.")
                     return
                 }
 
@@ -89,7 +72,7 @@ export default function ChangePassword() {
                     })
 
                 if (verifyError) {
-                    setError("Current password is incorrect.")
+                    setError("Your current password is incorrect.")
                     return
                 }
             }
@@ -101,7 +84,7 @@ export default function ChangePassword() {
             if (error) {
                 setError(error.message)
             } else {
-                setMessage("Password updated successfully!")
+                setDone(true)
                 setOldPassword("")
                 setNewPassword("")
                 setConfirmPassword("")
@@ -111,57 +94,16 @@ export default function ChangePassword() {
                 }
             }
         } catch (err: any) {
-            setError(err.message ?? "Something went wrong.")
+            setError(err.message ?? "Couldn’t update your password. Try again.")
         } finally {
             setLoading(false)
         }
     }
 
-    const PasswordInput = ({
-        id,
-        label,
-        value,
-        onChange,
-        show,
-        toggle,
-        placeholder,
-    }: {
-        id: string
-        label: string
-        value: string
-        onChange: (v: string) => void
-        show: boolean
-        toggle: () => void
-        placeholder: string
-    }) => (
-        <div className="space-y-2">
-            <Label htmlFor={id}>{label}</Label>
-            <div className="relative">
-                <Input
-                    id={id}
-                    type={show ? "text" : "password"}
-                    value={value}
-                    placeholder={placeholder}
-                    onChange={(e) => onChange(e.target.value)}
-                    className="pr-10"
-                    required
-                />
-                <button
-                    type="button"
-                    onClick={toggle}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    aria-label={show ? "Hide password" : "Show password"}
-                >
-                    {show ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-            </div>
-        </div>
-    )
-
     if (authLoading) {
         return (
             <div className="flex min-h-screen items-center justify-center bg-background">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
         );
     }
@@ -170,71 +112,85 @@ export default function ChangePassword() {
         return null;
     }
 
+    const backLink = (
+        <Link
+            to={isRecovery ? "/auth" : "/"}
+            className="mb-8 inline-flex items-center gap-2 rounded text-sm text-muted-foreground hover:text-foreground"
+        >
+            <ArrowLeft className="h-4 w-4" />
+            {isRecovery ? "Back to sign in" : "Back to vault"}
+        </Link>
+    )
+
     return (
-        <div className="flex min-h-screen flex-col w-full bg-background">
-            <Header email={user?.email} onSignOut={handleSignOut} />
-            <Card className="mx-auto w-full mt-10 max-w-md">
-                <CardHeader>
-                    <CardTitle className="text-center text-xl">
-                        {isRecovery ? "Reset Password" : "Change Password"}
-                    </CardTitle>
-                </CardHeader>
+        <AuthShell aside={backLink}>
+            <h1 className="text-[1.75rem] font-semibold tracking-[-0.02em]">
+                {isRecovery ? "Set a new account password" : "Change account password"}
+            </h1>
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                This is the password you sign in with. Your vault password and encrypted items aren’t affected.
+            </p>
 
-
-                <CardContent>
-                    {message && (
-                        <Alert className="mb-4 border-green-500/30 bg-green-500/10 text-green-600">
-                            <AlertDescription>{message}</AlertDescription>
-                        </Alert>
-                    )}
-
+            {done ? (
+                <div className="mt-8 flex gap-3 rounded-lg border bg-card p-4">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-vault-note" />
+                    <div>
+                        <p className="font-medium">Password updated</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            {isRecovery ? "Sign in with your new password." : "Use it the next time you sign in."}
+                        </p>
+                    </div>
+                </div>
+            ) : (
+                <form onSubmit={handleChangePassword} className="mt-8 space-y-5">
                     {error && (
-                        <Alert variant="destructive" className="mb-4">
+                        <Alert variant="destructive">
                             <AlertDescription>{error}</AlertDescription>
                         </Alert>
                     )}
 
-                    <form onSubmit={handleChangePassword} className="space-y-5">
-                        {!isRecovery && (
-                            <PasswordInput
+                    {!isRecovery && (
+                        <div className="space-y-2">
+                            <Label htmlFor="current-password">Current password</Label>
+                            <PasswordField
                                 id="current-password"
-                                label="Current password"
+                                autoComplete="current-password"
                                 value={oldPassword}
-                                onChange={setOldPassword}
-                                show={showOld}
-                                toggle={() => setShowOld(!showOld)}
-                                placeholder="Enter current password"
+                                onChange={(e) => setOldPassword(e.target.value)}
+                                required
                             />
-                        )}
+                        </div>
+                    )}
 
-                        <PasswordInput
+                    <div className="space-y-2">
+                        <Label htmlFor="new-password">New password</Label>
+                        <PasswordField
                             id="new-password"
-                            label="New password"
-                            value={newPassword}
-                            onChange={setNewPassword}
-                            show={showNew}
-                            toggle={() => setShowNew(!showNew)}
+                            autoComplete="new-password"
                             placeholder="At least 8 characters"
+                            value={newPassword}
+                            onChange={(e) => setNewPassword(e.target.value)}
+                            required
                         />
+                    </div>
 
-                        <PasswordInput
+                    <div className="space-y-2">
+                        <Label htmlFor="confirm-password">Confirm new password</Label>
+                        <PasswordField
                             id="confirm-password"
-                            label="Confirm new password"
+                            autoComplete="new-password"
                             value={confirmPassword}
-                            onChange={setConfirmPassword}
-                            show={showConfirm}
-                            toggle={() => setShowConfirm(!showConfirm)}
-                            placeholder="Re-enter new password"
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            required
                         />
+                    </div>
 
-                        <Button type="submit" className="w-full" disabled={loading}>
-                            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            {loading ? "Updating..." : "Update password"}
-                        </Button>
-                    </form>
-                </CardContent>
-            </Card>
-        </div>
-        // </div>
+                    <Button type="submit" className="h-11 w-full" disabled={loading}>
+                        {loading && <Loader2 className="animate-spin" />}
+                        Update password
+                    </Button>
+                </form>
+            )}
+        </AuthShell>
     )
 }

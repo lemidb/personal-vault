@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/services/useAuth';
 import {
@@ -9,6 +10,14 @@ import {
   unwrapMasterKey,
 } from '@/lib/crypto';
 import { useToast } from '@/hooks/use-toast';
+import { clearCopiedSecret } from '@/lib/clipboard';
+import { vaultKeys } from '@/queries/vault';
+
+/** The vault locks this long after it was unlocked, whatever the user is doing. */
+const SESSION_MS = 5 * 60_000;
+const WARN_BEFORE_MS = 30_000;
+
+export type LockReason = 'manual' | 'timeout';
 
 interface VaultContextType {
   isUnlocked: boolean;
@@ -17,7 +26,11 @@ interface VaultContextType {
   checkVaultStatus: () => Promise<void>;
   setupVault: (password: string) => Promise<void>;
   unlockVault: (password: string) => Promise<void>;
-  lockVault: () => void;
+  lockVault: (reason?: LockReason) => void;
+  /** When the current session locks itself, as a timestamp; null while locked. */
+  expiresAt: number | null;
+  /** Why the vault last locked, so the unlock screen can explain a timeout. */
+  lockReason: LockReason | null;
   isLoading: boolean;
 }
 
@@ -26,7 +39,10 @@ const VaultContext = createContext<VaultContextType | undefined>(undefined);
 export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [masterKey, setMasterKey] = useState<CryptoKey | null>(null);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [lockReason, setLockReason] = useState<LockReason | null>(null);
   const [hasVaultAccount, setHasVaultAccount] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -65,6 +81,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       checkVaultStatus();
     } else {
       setMasterKey(null);
+      setExpiresAt(null);
+      setLockReason(null);
       setHasVaultAccount(null);
       setIsLoading(false);
     }
@@ -97,19 +115,17 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (error) throw error;
 
       setMasterKey(newMasterKey);
+      setExpiresAt(Date.now() + SESSION_MS);
+      setLockReason(null);
       setHasVaultAccount(true);
 
       toast({
-        title: "Vault Secured",
-        description: "Your vault is now ready.",
+        title: "Vault created",
+        description: "Items you add are encrypted on this device before they’re saved.",
       });
     } catch (error: any) {
+      // The setup screen shows the failure inline
       console.error('Error setting up vault:', error);
-      toast({
-        title: "Setup Failed",
-        description: error.message || "Failed to setup secure vault.",
-        variant: "destructive",
-      });
       throw error;
     } finally {
       setIsLoading(false);
@@ -142,32 +158,55 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
 
       setMasterKey(unwrappedKey);
-
-      toast({
-        title: "Vault Unlocked",
-        description: "Your session is now secure.",
-      });
+      setExpiresAt(Date.now() + SESSION_MS);
+      setLockReason(null);
     } catch (error: any) {
+      // The unlock screen shows the failure inline
       console.error('Error unlocking vault:', error);
-
-      toast({
-        title: "Unlock Failed",
-        description: "Incorrect Vault Password. Please try again.",
-        variant: "destructive",
-      });
       throw error;
     } finally {
       setIsLoading(false);
     }
   };
 
-  const lockVault = () => {
-    setMasterKey(null);
-    toast({
-      title: "Vault Locked",
-      description: "Your data is secured.",
-    });
-  };
+  // Drops the key, every decrypted item and any copied secret. Revealed fields
+  // unmount with the vault view, so they come back hidden.
+  const lockVault = useCallback(
+    (reason: LockReason = 'manual') => {
+      queryClient.removeQueries({ queryKey: vaultKeys.all });
+      void clearCopiedSecret();
+      setMasterKey(null);
+      setExpiresAt(null);
+      setLockReason(reason);
+    },
+    [queryClient]
+  );
+
+  // Checks against a deadline rather than trusting one long timer: background
+  // tabs throttle timers, and a sleeping laptop doesn't run them at all.
+  useEffect(() => {
+    if (expiresAt === null) return;
+    let warned = false;
+
+    const check = () => {
+      const left = expiresAt - Date.now();
+      if (left <= 0) {
+        lockVault('timeout');
+      } else if (left <= WARN_BEFORE_MS && !warned) {
+        warned = true;
+        toast({ title: 'Your vault locks in 30 seconds', description: 'Save anything you’re editing. You’ll need your vault password to continue.' });
+      }
+    };
+
+    const interval = setInterval(check, 1000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('focus', check);
+    };
+  }, [expiresAt, lockVault, toast]);
 
   return (
     <VaultContext.Provider
@@ -179,6 +218,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setupVault,
         unlockVault,
         lockVault,
+        expiresAt,
+        lockReason,
         isLoading
       }}
     >

@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import {
   Form,
@@ -26,6 +26,20 @@ const formSchema = z.object({
 });
 
 type FormData = z.infer<typeof formSchema>;
+
+const CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+';
+
+/** Uniformly random password from CHARSET using the Web Crypto RNG (rejection sampling avoids modulo bias). */
+const generatePassword = (length = 20) => {
+  const limit = 256 - (256 % CHARSET.length);
+  const out: string[] = [];
+  while (out.length < length) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(length * 2))) {
+      if (byte < limit && out.length < length) out.push(CHARSET[byte % CHARSET.length]);
+    }
+  }
+  return out.join('');
+};
 
 interface AddPasswordFormProps {
   onSubmit: (data: {
@@ -95,7 +109,7 @@ export const AddPasswordForm = ({ onSubmit, isLoading, initialData }: AddPasswor
           name="username"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Username / Email</FormLabel>
+              <FormLabel>Username or email</FormLabel>
               <FormControl>
                 <Input placeholder="username@example.com" {...field} />
               </FormControl>
@@ -109,28 +123,37 @@ export const AddPasswordForm = ({ onSubmit, isLoading, initialData }: AddPasswor
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <div className="flex items-center justify-between">
+                <FormLabel>Password</FormLabel>
+                <button
+                  type="button"
+                  onClick={() => {
+                    form.setValue('password', generatePassword(), { shouldValidate: true, shouldDirty: true });
+                    setShowPassword(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded text-sm font-medium text-brass hover:underline underline-offset-4"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Generate
+                </button>
+              </div>
               <FormControl>
                 <div className="relative">
                   <Input
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="••••••••"
-                    className="pr-10 font-mono"
+                    autoComplete="new-password"
+                    spellCheck={false}
+                    className="secret pr-11"
                     {...field}
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-0 top-0 h-full px-3"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                     onClick={() => setShowPassword(!showPassword)}
                   >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </Button>
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
               </FormControl>
               <FormMessage />
@@ -143,7 +166,7 @@ export const AddPasswordForm = ({ onSubmit, isLoading, initialData }: AddPasswor
           name="url"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Website URL (optional)</FormLabel>
+              <FormLabel>Website <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
               <FormControl>
                 <Input placeholder="https://example.com" {...field} />
               </FormControl>
@@ -157,7 +180,7 @@ export const AddPasswordForm = ({ onSubmit, isLoading, initialData }: AddPasswor
           name="notes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Notes (optional)</FormLabel>
+              <FormLabel>Notes <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Additional notes..."
@@ -175,7 +198,7 @@ export const AddPasswordForm = ({ onSubmit, isLoading, initialData }: AddPasswor
           name="tags"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tags (comma-separated)</FormLabel>
+              <FormLabel>Tags <span className="font-normal text-muted-foreground">(comma-separated)</span></FormLabel>
               <FormControl>
                 <Input placeholder="work, social, banking" {...field} />
               </FormControl>
@@ -186,7 +209,7 @@ export const AddPasswordForm = ({ onSubmit, isLoading, initialData }: AddPasswor
 
         <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {isEditing ? 'Update Password' : 'Save Password'}
+          {isEditing ? 'Save changes' : 'Save login'}
         </Button>
       </form>
     </Form>

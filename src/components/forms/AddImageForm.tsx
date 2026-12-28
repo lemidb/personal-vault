@@ -150,7 +150,7 @@ export const AddImageForm = ({ onSubmit, isLoading, initialData }: AddImageFormP
           name="type"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Type</FormLabel>
+              <FormLabel>Kind</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -158,9 +158,9 @@ export const AddImageForm = ({ onSubmit, isLoading, initialData }: AddImageFormP
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="image">General Image</SelectItem>
-                  <SelectItem value="transaction_screenshot">Transaction Screenshot</SelectItem>
-                  <SelectItem value="password_screenshot">Password Screenshot</SelectItem>
+                  <SelectItem value="image">Image</SelectItem>
+                  <SelectItem value="transaction_screenshot">Receipt or transaction</SelectItem>
+                  <SelectItem value="password_screenshot">Password screenshot</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -169,7 +169,7 @@ export const AddImageForm = ({ onSubmit, isLoading, initialData }: AddImageFormP
         />
 
         <div className="space-y-2">
-          <FormLabel>File {isEditing && '(Optional - selects new image to replace current)'}</FormLabel>
+          <FormLabel>{isEditing ? 'Image (choose a new file to replace it)' : 'Image'}</FormLabel>
           {isInitialLoading ? (
             <div className="flex h-40 items-center justify-center rounded-lg border border-border bg-secondary/30">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -193,10 +193,9 @@ export const AddImageForm = ({ onSubmit, isLoading, initialData }: AddImageFormP
             </div>
           ) : (
             <label className="flex flex-col items-center justify-center h-40 rounded-lg border border-dashed border-border cursor-pointer hover:bg-secondary/50 transition-colors">
-              <Upload className="h-8 w-8 text-muted-foreground mb-2" />
-              <span className="text-sm text-muted-foreground">
-                Click to upload image
-              </span>
+              <Upload className="mb-2 h-6 w-6 text-muted-foreground" />
+              <span className="text-sm font-medium">Choose an image</span>
+              <span className="mt-0.5 text-xs text-muted-foreground">Encrypted before upload</span>
               <input
                 type="file"
                 accept="image/*"
@@ -212,7 +211,7 @@ export const AddImageForm = ({ onSubmit, isLoading, initialData }: AddImageFormP
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description (optional)</FormLabel>
+              <FormLabel>Description <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Describe this image..."
@@ -230,7 +229,7 @@ export const AddImageForm = ({ onSubmit, isLoading, initialData }: AddImageFormP
           name="tags"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tags (comma-separated)</FormLabel>
+              <FormLabel>Tags <span className="font-normal text-muted-foreground">(comma-separated)</span></FormLabel>
               <FormControl>
                 <Input placeholder="receipt, banking" {...field} />
               </FormControl>
@@ -241,7 +240,7 @@ export const AddImageForm = ({ onSubmit, isLoading, initialData }: AddImageFormP
 
         <Button type="submit" className="w-full" disabled={isLoading || (!isEditing && !file)}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {isEditing ? 'Update Image' : 'Upload Encrypted Image'}
+          {isEditing ? 'Save changes' : 'Encrypt and upload'}
         </Button>
       </form>
     </Form>

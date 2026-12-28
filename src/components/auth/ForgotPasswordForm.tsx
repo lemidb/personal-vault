@@ -1,10 +1,9 @@
 import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, Mail, ArrowLeft } from "lucide-react"
+import { Loader2, ArrowLeft, MailCheck } from "lucide-react"
 import { useAuth } from '@/services/useAuth';
 
 interface ForgotPasswordFormProps {
@@ -14,7 +13,7 @@ interface ForgotPasswordFormProps {
 export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
     const [email, setEmail] = useState("")
     const [error, setError] = useState("")
-    const [message, setMessage] = useState("")
+    const [sentTo, setSentTo] = useState("")
     const [loading, setLoading] = useState(false)
     const { resetPassword } = useAuth();
 
@@ -22,79 +21,70 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
         e.preventDefault()
         setLoading(true)
         setError("")
-        setMessage("")
-
-        if (!email) {
-            setError("Please enter your email address.")
-            setLoading(false)
-            return
-        }
 
         try {
             await resetPassword(email);
-            setMessage("Check your email for the password reset link.")
-            setEmail("")
+            setSentTo(email)
         } catch (err: any) {
-            setError(err.message ?? "Something went wrong.")
+            setError(err.message ?? "Couldn’t send the reset link. Try again.")
         } finally {
             setLoading(false)
         }
     }
 
     return (
-        <Card className="border-border/50 shadow-xl">
-            <CardHeader className="space-y-1">
-                <CardTitle className="text-2xl">Reset Password</CardTitle>
-                <CardDescription>
-                    Enter your email to receive a password reset link
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                {message && (
-                    <Alert className="mb-4 border-green-500/30 bg-green-500/10 text-green-600">
-                        <AlertDescription>{message}</AlertDescription>
-                    </Alert>
-                )}
+        <div>
+            <button
+                type="button"
+                onClick={onBack}
+                className="mb-8 inline-flex items-center gap-2 rounded text-sm text-muted-foreground hover:text-foreground"
+            >
+                <ArrowLeft className="h-4 w-4" />
+                Back to sign in
+            </button>
 
-                {error && (
-                    <Alert variant="destructive" className="mb-4">
-                        <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                )}
+            <h1 className="text-[1.75rem] font-semibold tracking-[-0.02em]">Reset your account password</h1>
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                We’ll email you a link to set a new account password. This doesn’t change your vault password, which only you know and can’t be reset.
+            </p>
 
-                <form onSubmit={handleResetPassword} className="space-y-4">
+            {sentTo ? (
+                <div className="mt-8 flex gap-3 rounded-lg border bg-card p-4">
+                    <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-vault-note" />
+                    <div>
+                        <p className="font-medium">Check your inbox</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            If an account exists for {sentTo}, a reset link is on its way.
+                        </p>
+                    </div>
+                </div>
+            ) : (
+                <form onSubmit={handleResetPassword} className="mt-8 space-y-5">
+                    {error && (
+                        <Alert variant="destructive">
+                            <AlertDescription>{error}</AlertDescription>
+                        </Alert>
+                    )}
                     <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
-                        <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input
-                                id="email"
-                                type="email"
-                                placeholder="you@example.com"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="pl-10"
-                                required
-                            />
-                        </div>
+                        <Input
+                            id="email"
+                            type="email"
+                            autoComplete="email"
+                            placeholder="you@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="h-11"
+                            required
+                        />
                     </div>
 
-                    <Button type="submit" className="w-full" disabled={loading}>
-                        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {loading ? "Sending..." : "Send link"}
-                    </Button>
-
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={onBack}
-                        className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to sign in
+                    <Button type="submit" className="h-11 w-full" disabled={loading}>
+                        {loading && <Loader2 className="animate-spin" />}
+                        Send reset link
                     </Button>
                 </form>
-            </CardContent>
-        </Card>
+            )}
+        </div>
     )
 }
