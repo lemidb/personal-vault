@@ -1,164 +1,188 @@
 import React, { useState } from 'react';
+import { Check, Clock, Loader2, TriangleAlert } from 'lucide-react';
 import { useVaultContext } from '@/contexts/VaultContext';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Lock, Unlock, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { VaultMark, Wordmark } from '@/components/brand/VaultMark';
+import { PasswordField } from '@/components/auth/PasswordField';
+import { ThemeToggle } from '@/context/theme-toggle';
+import { cn } from '@/lib/utils';
 
-export const VaultUnlock: React.FC = () => {
-  const { hasVaultAccount, setupVault, unlockVault, isLoading } = useVaultContext();
+const RULES = [
+  { label: 'At least 8 characters', test: (p: string) => p.length >= 8 },
+  { label: 'A lowercase letter', test: (p: string) => /[a-z]/.test(p) },
+  { label: 'An uppercase letter', test: (p: string) => /[A-Z]/.test(p) },
+  { label: 'A number', test: (p: string) => /\d/.test(p) },
+];
+
+interface VaultUnlockProps {
+  email?: string;
+  onSignOut: () => void;
+}
+
+export const VaultUnlock = ({ email, onSignOut }: VaultUnlockProps) => {
+  const { hasVaultAccount, setupVault, unlockVault, isLoading, lockReason } = useVaultContext();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorDesc, setErrorDesc] = useState<string | null>(null);
 
+  const isSetup = hasVaultAccount === false;
+  const rulesMet = RULES.every((r) => r.test(password));
+  const matches = confirmPassword.length > 0 && password === confirmPassword;
+  const canSubmit = isSetup ? rulesMet && matches : password.length > 0;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canSubmit) return;
     setIsSubmitting(true);
     setErrorDesc(null);
 
     try {
-      if (hasVaultAccount) {
-        await unlockVault(password);
-      } else {
-        if (password !== confirmPassword) {
-          throw new Error('Passwords do not match');
-        }
-
-        // Complexity requirements
-        if (password.length < 8) {
-          throw new Error('Password must be at least 8 characters long');
-        }
-        if (!/[a-z]/.test(password)) {
-          throw new Error('Password must contain at least one lowercase letter');
-        }
-        if (!/[A-Z]/.test(password)) {
-          throw new Error('Password must contain at least one uppercase letter');
-        }
-        if (!/\d/.test(password)) {
-          throw new Error('Password must contain at least one number');
-        }
-
+      if (isSetup) {
         await setupVault(password);
+      } else {
+        await unlockVault(password);
       }
     } catch (err: any) {
-      setErrorDesc(err.message || 'Operation failed');
+      setErrorDesc(isSetup ? err.message || 'Couldn’t create your vault. Try again.' : 'That vault password is incorrect.');
+      setPassword('');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (isLoading) {
+  // isLoading is also true while a key is being derived; only show the bare loader before status is known
+  if (isLoading && hasVaultAccount === null) {
     return (
-      <div className="flex h-full min-h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <VaultMark className="h-12 w-12" spinning />
       </div>
     );
   }
 
   return (
-    <div className="flex h-full min-h-[70vh] items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            {hasVaultAccount ? (
-              <Lock className="h-8 w-8 text-primary" />
-            ) : (
-              <KeyRound className="h-8 w-8 text-primary" />
-            )}
-          </div>
-          <CardTitle className="text-2xl">
-            {hasVaultAccount ? 'Unlock Vault' : 'Secure Your Vault'}
-          </CardTitle>
-          <CardDescription>
-            {hasVaultAccount
-              ? 'Enter your Vault Password to decrypt your data.'
-              : 'Create a strong, memorable Vault Password. If you lose this, your data cannot be recovered.'}
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
-            {errorDesc && (
-              <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-                {errorDesc}
-              </div>
-            )}
+    <div className="flex min-h-screen flex-col bg-background px-4 py-6 sm:px-8">
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-2.5">
+          <VaultMark className="h-8 w-8" />
+          <Wordmark />
+        </span>
+        <ThemeToggle />
+      </div>
+
+      <main className="flex flex-1 items-center justify-center py-10">
+        <div className="w-full max-w-[380px]">
+          <VaultMark className="h-[4.5rem] w-[4.5rem] rounded-[1.1rem] shadow-[0_12px_32px_-12px_rgba(20,32,51,0.55)]" spinning={isSubmitting} />
+
+          <h1 className="mt-8 text-[1.75rem] font-semibold tracking-[-0.02em]">
+            {isSetup ? 'Create your vault password' : 'Unlock your vault'}
+          </h1>
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">
+            {isSetup
+              ? 'This password encrypts every item in your vault. It never leaves this device.'
+              : isSubmitting
+                ? 'Deriving your key on this device…'
+                : 'Your vault password decrypts your items in this browser. It’s never sent to our servers.'}
+          </p>
+
+          {!isSetup && lockReason === 'timeout' && !isSubmitting && (
+            <div role="status" className="mt-6 flex gap-3 rounded-lg border bg-card p-3.5 text-sm">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brass" />
+              <p>
+                <span className="font-medium">Your vault locked itself.</span>{' '}
+                <span className="text-muted-foreground">
+                  It locks 5 minutes after you unlock it, and your clipboard was cleared. Enter your vault password to continue.
+                </span>
+              </p>
+            </div>
+          )}
+
+          {isSetup && (
+            <div className="mt-6 flex gap-3 rounded-lg border border-brass/30 bg-[hsl(var(--brass-soft))] p-3.5 text-sm">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-brass" />
+              <p>
+                <span className="font-medium">No one can reset it, including us.</span>{' '}
+                <span className="text-muted-foreground">If you forget it, your items can’t be recovered. Store it somewhere safe.</span>
+              </p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="vault-password">Vault Password</Label>
-              <div className="relative">
-                <Input
-                  id="vault-password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password..."
-                  disabled={isSubmitting}
-                  className="pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-0 top-0 h-full px-3 py-2 text-muted-foreground hover:text-foreground"
-                  onClick={() => setShowPassword(!showPassword)}
-                  tabIndex={-1}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </Button>
-              </div>
+              <Label htmlFor="vault-password">Vault password</Label>
+              <PasswordField
+                id="vault-password"
+                autoFocus
+                autoComplete={isSetup ? 'new-password' : 'current-password'}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setErrorDesc(null);
+                }}
+                disabled={isSubmitting}
+                aria-invalid={!!errorDesc}
+                aria-describedby={errorDesc ? 'vault-error' : undefined}
+                className={cn(errorDesc && 'border-destructive focus-visible:ring-destructive')}
+              />
+              {errorDesc && (
+                <p id="vault-error" role="alert" className="text-sm text-destructive">
+                  {errorDesc}
+                </p>
+              )}
             </div>
 
-            {!hasVaultAccount && (
-              <div className="space-y-2">
-                <Label htmlFor="vault-password-confirm">Confirm Password</Label>
-                <div className="relative">
-                  <Input
+            {isSetup && (
+              <>
+                <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm" aria-label="Password requirements">
+                  {RULES.map((r) => {
+                    const ok = r.test(password);
+                    return (
+                      <li key={r.label} className={cn('flex items-center gap-2 transition-colors', ok ? 'text-foreground' : 'text-muted-foreground')}>
+                        <span
+                          className={cn(
+                            'flex h-4 w-4 items-center justify-center rounded-full border',
+                            ok ? 'border-vault-note bg-vault-note text-white' : 'border-border'
+                          )}
+                        >
+                          {ok && <Check className="h-3 w-3" strokeWidth={3} />}
+                        </span>
+                        {r.label}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <div className="space-y-2">
+                  <Label htmlFor="vault-password-confirm">Confirm vault password</Label>
+                  <PasswordField
                     id="vault-password-confirm"
-                    type={showConfirmPassword ? "text" : "password"}
-                    required
+                    autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Confirm password..."
                     disabled={isSubmitting}
-                    className="pr-10"
                   />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-0 top-0 h-full px-3 py-2 text-muted-foreground hover:text-foreground"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    tabIndex={-1}
-                  >
-                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </Button>
+                  {confirmPassword && !matches && (
+                    <p className="text-sm text-muted-foreground">Doesn’t match yet.</p>
+                  )}
                 </div>
-              </div>
+              </>
             )}
-          </CardContent>
-          <CardFooter>
-            <Button className="w-full" type="submit" disabled={isSubmitting || !password}>
-              {isSubmitting ? (
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              ) : hasVaultAccount ? (
-                <>
-                  <Unlock className="mr-2 h-4 w-4" />
-                  Unlock Vault
-                </>
-              ) : (
-                <>
-                  <KeyRound className="mr-2 h-4 w-4" />
-                  Setup Vault Encryption
-                </>
-              )}
+
+            <Button className="h-11 w-full text-[0.9375rem]" type="submit" disabled={isSubmitting || !canSubmit}>
+              {isSubmitting && <Loader2 className="animate-spin" />}
+              {isSetup ? 'Create vault' : 'Unlock'}
             </Button>
-          </CardFooter>
-        </form>
-      </Card>
+          </form>
+
+          <p className="mt-8 text-sm text-muted-foreground">
+            Signed in as <span className="text-foreground">{email}</span>.{' '}
+            <button type="button" onClick={onSignOut} className="rounded font-medium text-foreground underline-offset-4 hover:underline">
+              Sign out
+            </button>
+          </p>
+        </div>
+      </main>
     </div>
   );
 };

@@ -102,7 +102,7 @@ export const AddNoteForm = ({ onSubmit, isLoading, initialData }: AddNoteFormPro
           name="tags"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tags (comma-separated)</FormLabel>
+              <FormLabel>Tags <span className="font-normal text-muted-foreground">(comma-separated)</span></FormLabel>
               <FormControl>
                 <Input placeholder="personal, important" {...field} />
               </FormControl>
@@ -113,7 +113,7 @@ export const AddNoteForm = ({ onSubmit, isLoading, initialData }: AddNoteFormPro
 
         <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {isEditing ? 'Update Note' : 'Save Note'}
+          {isEditing ? 'Save changes' : 'Save note'}
         </Button>
       </form>
     </Form>
